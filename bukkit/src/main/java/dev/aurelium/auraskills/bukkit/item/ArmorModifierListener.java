@@ -55,20 +55,21 @@ public class ArmorModifierListener implements Listener {
             @Override
             public void run() {
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    User user = plugin.getUser(player);
-                    Set<ReloadableIdentifier> toReload = new HashSet<>();
+                    plugin.getScheduler().executeAtEntity(player, () -> {
+                        User user = plugin.getUser(player);
+                        Set<ReloadableIdentifier> toReload = new HashSet<>();
 
-                    for (ArmorType armorType : ArmorType.values()) { // Go through each armor slot
-                        ItemStack wearing = player.getInventory().getItem(armorType.getEquipmentSlot()); // Get the armor player is currently wearing
-                        if (wearing == null) {
-                            wearing = new ItemStack(Material.AIR);
+                        for (ArmorType armorType : ArmorType.values()) {
+                            ItemStack wearing = player.getInventory().getItem(armorType.getEquipmentSlot());
+                            if (wearing == null) {
+                                wearing = new ItemStack(Material.AIR);
+                            }
+
+                            toReload.addAll(stateManager.changeItemInSlot(user, player, wearing, armorType.getEquipmentSlot(), false, false, false));
                         }
 
-                        toReload.addAll(stateManager.changeItemInSlot(user, player, wearing, armorType.getEquipmentSlot(), false, false, false));
-                    }
-
-                    // Reload after all slots are processed to prevent redundant reloads
-                    stateManager.reloadIdentifiers(user, toReload);
+                        stateManager.reloadIdentifiers(user, toReload);
+                    });
                 }
             }
         };

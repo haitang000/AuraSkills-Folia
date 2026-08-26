@@ -71,51 +71,7 @@ public abstract class ActionBarManager {
                     return;
                 }
                 for (User user : plugin.getUserManager().getOnlineUsers()) {
-                    UUID uuid = user.getUuid();
-                    // Check player setting
-                    if (!user.isActionBarEnabled(ActionBarType.IDLE)) {
-                        continue;
-                    }
-                    // Check disabled worlds
-                    if (plugin.getWorldManager().isDisabledWorld(getWorldName(user))) {
-                        continue;
-                    }
-
-                    if (!currentAction.containsKey(uuid)) {
-                        currentAction.put(uuid, 0);
-                    }
-                    if (isGainingXp.contains(uuid) || isPaused.contains(uuid)) {
-                        continue;
-                    }
-
-                    boolean formatLast = plugin.configBoolean(Option.ACTION_BAR_FORMAT_LAST);
-                    Locale locale = user.getLocale();
-
-                    String base;
-                    if (formatLast) {
-                        base = plugin.getMessageProvider().getRaw(ActionBarMessage.IDLE, locale);
-                    } else {
-                        String cache = idleMessageCache.get(locale);
-                        if (cache != null) { // Cache hit
-                            base = cache;
-                        } else { // Cache miss
-                            base = plugin.getMsg(ActionBarMessage.IDLE, locale);
-                            idleMessageCache.put(locale, base);
-                        }
-                    }
-
-                    String message = TextUtil.replace(base,
-                            "{hp}", getHp(user),
-                            "{max_hp}", getMaxHp(user),
-                            "{mana}", getMana(user),
-                            "{max_mana}", getMaxMana(user));
-                    message = replacePlaceholderApi(user, message);
-
-                    if (formatLast) {
-                        message = plugin.getMessageProvider().applyFormatting(message);
-                    }
-
-                    uiProvider.sendActionBar(user, message);
+                    executeForUser(user, () -> updateIdleActionBar(user));
                 }
             }
         };
@@ -154,23 +110,20 @@ public abstract class ActionBarManager {
                 new TaskRunnable() {
                     @Override
                     public void run() {
-                        if (!isGainingXp.contains(uuid)) {
-                            cancel();
-                            return;
-                        }
-                        // Cancel if a later action bar is sent
-                        Integer actionNum = currentAction.get(uuid);
-                        if (actionNum == null) {
-                            cancel();
-                            return;
-                        }
-                        if (thisAction != actionNum) {
-                            cancel();
-                            return;
-                        }
+                        executeForUser(user, () -> {
+                            if (!isGainingXp.contains(uuid)) {
+                                cancel();
+                                return;
+                            }
+                            Integer actionNum = currentAction.get(uuid);
+                            if (actionNum == null || thisAction != actionNum) {
+                                cancel();
+                                return;
+                            }
 
-                        String message = getXpActionBarMessage(user, skill, currentXp, levelXp, xpGained, level, maxed, income);
-                        uiProvider.sendActionBar(user, message);
+                            String message = getXpActionBarMessage(user, skill, currentXp, levelXp, xpGained, level, maxed, income);
+                            uiProvider.sendActionBar(user, message);
+                        });
                     }
                 }, 0, plugin.configInt(Option.ACTION_BAR_UPDATE_PERIOD) * 50L, TimeUnit.MILLISECONDS);
         // Schedule task to stop updating action bar
@@ -246,6 +199,43 @@ public abstract class ActionBarManager {
 
         plugin.getUiProvider().sendActionBar(user, actionBarText);
         setPaused(user, PAUSE_MS, TimeUnit.MILLISECONDS);
+    }
+
+    private void updateIdleActionBar(User user) {
+        UUID uuid = user.getUuid();
+        if (!user.isActionBarEnabled(ActionBarType.IDLE)
+                || plugin.getWorldManager().isDisabledWorld(getWorldName(user))) {
+            return;
+        }
+
+        currentAction.putIfAbsent(uuid, 0);
+        if (isGainingXp.contains(uuid) || isPaused.contains(uuid)) {
+            return;
+        }
+
+        boolean formatLast = plugin.configBoolean(Option.ACTION_BAR_FORMAT_LAST);
+        Locale locale = user.getLocale();
+        String base;
+        if (formatLast) {
+            base = plugin.getMessageProvider().getRaw(ActionBarMessage.IDLE, locale);
+        } else {
+            base = idleMessageCache.computeIfAbsent(locale, ignored -> plugin.getMsg(ActionBarMessage.IDLE, locale));
+        }
+
+        String message = TextUtil.replace(base,
+                "{hp}", getHp(user),
+                "{max_hp}", getMaxHp(user),
+                "{mana}", getMana(user),
+                "{max_mana}", getMaxMana(user));
+        message = replacePlaceholderApi(user, message);
+        if (formatLast) {
+            message = plugin.getMessageProvider().applyFormatting(message);
+        }
+        uiProvider.sendActionBar(user, message);
+    }
+
+    protected void executeForUser(User user, Runnable runnable) {
+        runnable.run();
     }
 
     private String getXpActionBarMessage(User user, Skill skill, double currentXp, double levelXp, double xpGained, int level, boolean maxed, double income) {

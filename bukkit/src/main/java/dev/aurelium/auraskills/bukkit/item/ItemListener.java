@@ -35,10 +35,10 @@ public class ItemListener implements Listener {
             @Override
             public void run() {
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    // Gets stored and held items
-                    ItemStack held = player.getInventory().getItemInMainHand();
-
-                    stateManager.changeItemInSlot(plugin.getUser(player), player, held, EquipmentSlot.HAND);
+                    plugin.getScheduler().executeAtEntity(player, () -> {
+                        ItemStack held = player.getInventory().getItemInMainHand();
+                        stateManager.changeItemInSlot(plugin.getUser(player), player, held, EquipmentSlot.HAND);
+                    });
                 }
             }
         };
@@ -88,10 +88,10 @@ public class ItemListener implements Listener {
                     return;
                 }
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    // Gets stored and held items
-                    ItemStack held = player.getInventory().getItemInOffHand();
-
-                    stateManager.changeItemInSlot(plugin.getUser(player), player, held, EquipmentSlot.OFF_HAND);
+                    plugin.getScheduler().executeAtEntity(player, () -> {
+                        ItemStack held = player.getInventory().getItemInOffHand();
+                        stateManager.changeItemInSlot(plugin.getUser(player), player, held, EquipmentSlot.OFF_HAND);
+                    });
                 }
             }
         };

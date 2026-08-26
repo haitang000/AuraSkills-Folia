@@ -1,6 +1,7 @@
 package dev.aurelium.auraskills.bukkit.leaderboard;
 
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
+import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.common.leaderboard.LeaderboardExclusion;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,8 +20,8 @@ public class BukkitLeaderboardExclusion extends LeaderboardExclusion implements 
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        plugin.getScheduler().scheduleSync(() -> {
-            Player player = event.getPlayer();
+        Player player = event.getPlayer();
+        ((AuraSkills) plugin).getScheduler().scheduleAtEntity(player, () -> {
             if (player.hasPermission(PERMISSION)) {
                 addExcludedPlayer(player.getUniqueId());
             } else {

@@ -37,11 +37,11 @@ public class ManaRegenTrait extends TraitImpl {
             public void run() {
                 if (!Traits.MANA_REGEN.isEnabled()) return;
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    User user = plugin.getUser(player);
-                    double originalMana = user.getMana();
-                    double maxMana = user.getMaxMana();
-                    if (originalMana < maxMana) {
-                        if (!user.getAbilityData(ManaAbilities.ABSORPTION).getBoolean("activated")) {
+                    plugin.getScheduler().executeAtEntity(player, () -> {
+                        User user = plugin.getUser(player);
+                        double originalMana = user.getMana();
+                        double maxMana = user.getMaxMana();
+                        if (originalMana < maxMana && !user.getAbilityData(ManaAbilities.ABSORPTION).getBoolean("activated")) {
                             double regen = user.getEffectiveTraitLevel(Traits.MANA_REGEN);
                             double finalRegen = Math.min(originalMana + regen, maxMana) - originalMana;
                             ManaRegenerateEvent event = new ManaRegenerateEvent(player, user.toApi(), finalRegen);
@@ -50,7 +50,7 @@ public class ManaRegenTrait extends TraitImpl {
                                 user.setMana(originalMana + event.getAmount());
                             }
                         }
-                    }
+                    });
                 }
             }
         };

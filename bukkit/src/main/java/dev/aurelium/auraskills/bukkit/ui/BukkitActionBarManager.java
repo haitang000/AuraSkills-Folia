@@ -1,6 +1,7 @@
 package dev.aurelium.auraskills.bukkit.ui;
 
 import dev.aurelium.auraskills.api.trait.Traits;
+import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
 import dev.aurelium.auraskills.bukkit.util.AttributeCompat;
 import dev.aurelium.auraskills.common.AuraSkillsPlugin;
@@ -15,6 +16,15 @@ public class BukkitActionBarManager extends ActionBarManager {
 
     public BukkitActionBarManager(AuraSkillsPlugin plugin, UiProvider uiProvider) {
         super(plugin, uiProvider);
+    }
+
+    @Override
+    protected void executeForUser(User user, Runnable runnable) {
+        Player player = ((BukkitUser) user).getPlayer();
+        if (player == null) {
+            return;
+        }
+        ((AuraSkills) plugin).getScheduler().executeAtEntity(player, runnable);
     }
 
     @Override

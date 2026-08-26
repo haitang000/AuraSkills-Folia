@@ -97,28 +97,25 @@ public class EnchantingAbilities extends BukkitAbilityImpl {
                 if (isDisabled(ability)) return;
 
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    User user = plugin.getUser(player);
-
-                    ItemStack item = player.getInventory().getItemInMainHand();
-                    if (!item.getEnchantments().isEmpty()) {
-                        if (failsChecks(player, ability)) continue;
-
-                        // Apply modifier
-                        double strengthPerType = getValue(ability, user);
-                        int enchantCount = 0;
-                        for (Enchantment enchantment : item.getEnchantments().keySet()) {
-                            if (ability.optionStringList("excluded_enchantments").contains(enchantment.getKey().getKey())) {
-                                continue;
+                    plugin.getScheduler().executeAtEntity(player, () -> {
+                        User user = plugin.getUser(player);
+                        ItemStack item = player.getInventory().getItemInMainHand();
+                        if (!item.getEnchantments().isEmpty()) {
+                            if (failsChecks(player, ability)) return;
+                            int enchantCount = 0;
+                            for (Enchantment enchantment : item.getEnchantments().keySet()) {
+                                if (!ability.optionStringList("excluded_enchantments").contains(enchantment.getKey().getKey())) {
+                                    enchantCount++;
+                                }
                             }
-                            enchantCount++;
+                            if (enchantCount > 0) {
+                                StatModifier modifier = new StatModifier(modifierName, Stats.STRENGTH, getValue(ability, user) * enchantCount, Operation.ADD);
+                                user.addStatModifier(modifier, false);
+                            }
+                        } else {
+                            user.removeStatModifier(modifierName);
                         }
-                        if (enchantCount > 0) {
-                            StatModifier modifier = new StatModifier(modifierName, Stats.STRENGTH, strengthPerType * enchantCount, Operation.ADD);
-                            user.addStatModifier(modifier, false);
-                        }
-                    } else {
-                        user.removeStatModifier(modifierName);
-                    }
+                    });
                 }
             }
         };

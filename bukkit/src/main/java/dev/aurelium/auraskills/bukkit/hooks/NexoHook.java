@@ -137,7 +137,7 @@ public class NexoHook extends Hook implements Listener {
         });
     }
 
-    private ImmutableSet<@NotNull ItemStack> getUniqueNexoDrops(Player player, Drop drop) {
+    private ImmutableSet<ItemStack> getUniqueNexoDrops(Player player, Drop drop) {
         if (player == null) {
             return ImmutableSet.of();
         }

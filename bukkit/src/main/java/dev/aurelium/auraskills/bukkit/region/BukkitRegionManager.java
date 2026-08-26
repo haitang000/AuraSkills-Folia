@@ -76,6 +76,7 @@ public class BukkitRegionManager extends RegionManager {
         Region region = getRegionFromBlock(block);
         int chunkX = block.getChunk().getX();
         int chunkZ = block.getChunk().getZ();
+        BlockPosition blockPosition = new BlockPosition(block.getX(), block.getY(), block.getZ());
         if (region == null) {
             int regionX = (int) Math.floor((double) chunkX / 32.0);
             int regionZ = (int) Math.floor((double) chunkZ / 32.0);
@@ -87,11 +88,15 @@ public class BukkitRegionManager extends RegionManager {
         Region finalRegion = region;
         plugin.getScheduler().executeAsync(() -> {
             loadRegion(finalRegion);
-            addToRegion(block, finalRegion, chunkX, chunkZ);
+            addToRegion(blockPosition, finalRegion, chunkX, chunkZ);
         });
     }
 
     private void addToRegion(Block block, Region region, int chunkX, int chunkZ) {
+        addToRegion(new BlockPosition(block.getX(), block.getY(), block.getZ()), region, chunkX, chunkZ);
+    }
+
+    private void addToRegion(BlockPosition blockPosition, Region region, int chunkX, int chunkZ) {
         byte regionChunkX = (byte) (chunkX - region.getX() * 32);
         byte regionChunkZ = (byte) (chunkZ - region.getZ() * 32);
         ChunkData chunkData = region.getChunkData(new ChunkCoordinate(regionChunkX, regionChunkZ));
@@ -100,7 +105,7 @@ public class BukkitRegionManager extends RegionManager {
             chunkData = new ChunkData(region, regionChunkX, regionChunkZ);
             region.setChunkData(new ChunkCoordinate(regionChunkX, regionChunkZ), chunkData);
         }
-        chunkData.addPlacedBlock(new BlockPosition(block.getX(), block.getY(), block.getZ()));
+        chunkData.addPlacedBlock(blockPosition);
     }
 
     public void removePlacedBlock(Block block) {

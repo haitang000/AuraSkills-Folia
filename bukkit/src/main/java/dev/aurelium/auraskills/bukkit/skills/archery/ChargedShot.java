@@ -14,6 +14,7 @@ import dev.aurelium.auraskills.common.message.type.ManaAbilityMessage;
 import dev.aurelium.auraskills.common.scheduler.TaskRunnable;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
@@ -96,10 +97,15 @@ public class ChargedShot extends ManaAbilityProvider {
             @Override
             public void run() {
                 for (User user : plugin.getUserManager().getOnlineUsers()) {
-                    AbilityData abilityData = user.getAbilityData(manaAbility);
-                    int cooldown = abilityData.getInt("toggle_cooldown");
-                    if (cooldown != 0) {
-                        abilityData.setData("toggle_cooldown", cooldown - 1);
+                    Player player = Bukkit.getPlayer(user.getUuid());
+                    if (player != null) {
+                        plugin.getScheduler().executeAtEntity(player, () -> {
+                            AbilityData abilityData = user.getAbilityData(manaAbility);
+                            int cooldown = abilityData.getInt("toggle_cooldown");
+                            if (cooldown != 0) {
+                                abilityData.setData("toggle_cooldown", cooldown - 1);
+                            }
+                        });
                     }
                 }
             }

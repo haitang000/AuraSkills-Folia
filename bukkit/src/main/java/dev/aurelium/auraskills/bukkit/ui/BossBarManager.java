@@ -301,7 +301,8 @@ public class BossBarManager implements Listener {
                 if (bossBar != null) {
                     Player player = Bukkit.getPlayer(playerId);
                     if (player != null) {
-                        AdventureUtil.hideBossBar(player, bossBar, plugin.getAudiences());
+                        plugin.getScheduler().executeAtEntity(player,
+                                () -> AdventureUtil.hideBossBar(player, bossBar, plugin.getAudiences()));
                     }
                 }
                 singleCheckCurrentActions.remove(playerId);
@@ -327,7 +328,8 @@ public class BossBarManager implements Listener {
                 if (bossBar != null) {
                     Player player = Bukkit.getPlayer(playerId);
                     if (player != null) {
-                        AdventureUtil.hideBossBar(player, bossBar, plugin.getAudiences());
+                        plugin.getScheduler().executeAtEntity(player,
+                                () -> AdventureUtil.hideBossBar(player, bossBar, plugin.getAudiences()));
                     }
                 }
                 checkCurrentActions.remove(playerId);

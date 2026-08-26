@@ -319,26 +319,23 @@ public class AlchemyAbilities extends BukkitAbilityImpl {
                 if (isDisabled(ability)) return;
 
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    User user = plugin.getUser(player);
-
-                    if (!player.getActivePotionEffects().isEmpty()) {
-                        if (failsChecks(player, ability)) continue;
-                        // Get unique active potion effects
-                        Set<PotionEffectType> uniqueTypesSet = new HashSet<>();
-                        for (PotionEffect potionEffect : player.getActivePotionEffects()) {
-                            uniqueTypesSet.add(potionEffect.getType());
+                    plugin.getScheduler().executeAtEntity(player, () -> {
+                        User user = plugin.getUser(player);
+                        if (!player.getActivePotionEffects().isEmpty()) {
+                            if (failsChecks(player, ability)) return;
+                            Set<PotionEffectType> uniqueTypesSet = new HashSet<>();
+                            for (PotionEffect potionEffect : player.getActivePotionEffects()) {
+                                uniqueTypesSet.add(potionEffect.getType());
+                            }
+                            double modifierValue = getValue(ability, user) * uniqueTypesSet.size();
+                            if (modifierValue > 0.0) {
+                                StatModifier modifier = new StatModifier("AbilityModifier-WiseEffect", Stats.WISDOM, modifierValue, Operation.ADD);
+                                user.addStatModifier(modifier, true);
+                            }
+                        } else {
+                            user.removeStatModifier("AbilityModifier-WiseEffect", true);
                         }
-                        int uniqueTypes = uniqueTypesSet.size();
-                        // Apply modifier
-                        double wisdomPerType = getValue(ability, user);
-                        double modifierValue = wisdomPerType * uniqueTypes;
-                        if (modifierValue > 0.0) {
-                            StatModifier modifier = new StatModifier("AbilityModifier-WiseEffect", Stats.WISDOM, modifierValue, Operation.ADD);
-                            user.addStatModifier(modifier, true);
-                        }
-                    } else {
-                        user.removeStatModifier("AbilityModifier-WiseEffect", true);
-                    }
+                    });
                 }
             }
         };

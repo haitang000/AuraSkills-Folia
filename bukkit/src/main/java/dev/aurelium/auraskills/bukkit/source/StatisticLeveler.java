@@ -32,7 +32,7 @@ public class StatisticLeveler extends SourceLeveler {
             @Override
             public void run() {
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    handlePlayer(player);
+                    plugin.getScheduler().executeAtEntity(player, () -> handlePlayer(player));
                 }
             }
         };

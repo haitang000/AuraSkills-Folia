@@ -73,6 +73,10 @@ public class BukkitScheduler extends Scheduler {
         return foliaLib.getScheduler().runAtEntity(entity, consumer);
     }
 
+    public CompletableFuture<EntityTaskResult> executeAtEntity(Entity entity, Runnable runnable) {
+        return executeAtEntity(entity, task -> runnable.run());
+    }
+
     public Task scheduleAtEntity(Entity entity, Runnable runnable, long delay, TimeUnit timeUnit) {
         WrappedTask task = foliaLib.getScheduler().runAtEntityLater(entity, runnable, delay, timeUnit);
         return new BukkitTaskWrapper(task);
