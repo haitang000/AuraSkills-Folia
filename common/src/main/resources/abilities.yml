@@ -201,6 +201,8 @@ abilities:
     enabled: true
     base_value: 10.0
     value_per_level: 10.0
+    secondary_base_value: 5.0
+    secondary_value_per_level: 1.0
     unlock: '{start}+2'
     level_up: 5
     max_level: 0
@@ -539,4 +541,4 @@ abilities:
     unlock: '{start}+5'
     level_up: 5
     max_level: 0
-file_version: 8
+file_version: 9

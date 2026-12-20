@@ -10,6 +10,7 @@ import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.ability.BukkitAbilityImpl;
 import dev.aurelium.auraskills.bukkit.source.EntityLeveler;
 import dev.aurelium.auraskills.bukkit.util.CompatUtil;
+import dev.aurelium.auraskills.bukkit.util.VersionUtils;
 import dev.aurelium.auraskills.common.ability.AbilityData;
 import dev.aurelium.auraskills.common.message.type.AbilityMessage;
 import dev.aurelium.auraskills.common.scheduler.Task;
@@ -17,11 +18,13 @@ import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
 import org.bukkit.*;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Trident;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
@@ -50,33 +53,48 @@ public class FightingAbilities extends BukkitAbilityImpl {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void fighter(EntityDeathEvent event) {
-        if (!(event.getEntity() instanceof Enemy monster) || isDisabled(Abilities.FIGHTER)) return;
+    public void onMonsterDeath(EntityDeathEvent event) {
+        if (!(event.getEntity() instanceof Enemy monster)) return;
 
         Player bleedDamager = plugin.getLevelManager().getLeveler(EntityLeveler.class).getBleedDamager(monster);
         Player killer = bleedDamager != null ? bleedDamager : monster.getKiller();
         if (killer == null) return;
 
+        boolean arrowKill = bleedDamager == null && isArrowKill(event, killer);
         Location location = monster.getLocation();
         var scheduler = plugin.getScheduler();
         if (scheduler.isFolia()) {
             // A ranged kill can put the killer and the drop in different regions.
             scheduler.executeAtEntity(killer, () -> {
-                if (rollFighterOrb(killer)) {
-                    scheduler.executeAtLocation(location, task -> dropFighterOrb(location));
+                if (rollKillOrb(killer, arrowKill)) {
+                    scheduler.executeAtLocation(location, task -> dropKillOrb(location));
                 }
             });
-        } else if (rollFighterOrb(killer)) {
-            dropFighterOrb(location);
+        } else if (rollKillOrb(killer, arrowKill)) {
+            dropKillOrb(location);
         }
     }
 
-    private boolean rollFighterOrb(Player killer) {
-        if (killer.hasMetadata("NPC") || failsChecks(killer, Abilities.FIGHTER)) return false;
-        return rand.nextDouble() < getSecondaryValue(Abilities.FIGHTER, plugin.getUser(killer)) / 100;
+    private boolean isArrowKill(EntityDeathEvent event, Player killer) {
+        Entity damager;
+        if (VersionUtils.isAtLeastVersion(20, 5)) {
+            damager = event.getDamageSource().getDirectEntity();
+        } else if (event.getEntity().getLastDamageCause() instanceof EntityDamageByEntityEvent hit) {
+            damager = hit.getDamager();
+        } else {
+            return false;
+        }
+        return damager instanceof AbstractArrow arrow && !(arrow instanceof Trident) && killer.equals(arrow.getShooter());
     }
 
-    private void dropFighterOrb(Location location) {
+    private boolean rollKillOrb(Player killer, boolean arrowKill) {
+        if (killer.hasMetadata("NPC")) return false;
+        double chance = orbChance(killer, Abilities.FIGHTER);
+        if (arrowKill) chance = Math.max(chance, orbChance(killer, Abilities.ARCHER));
+        return chance > 0 && rand.nextDouble() < chance / 100;
+    }
+
+    private void dropKillOrb(Location location) {
         location.getWorld().spawn(location, ExperienceOrb.class).setExperience(1);
     }
 

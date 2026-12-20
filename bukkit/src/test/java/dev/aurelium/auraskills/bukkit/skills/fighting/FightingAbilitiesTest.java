@@ -6,6 +6,7 @@ import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.TestSession;
 import org.bukkit.NamespacedKey;
 import org.bukkit.damage.DamageType;
+import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -19,13 +20,17 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.damage.DamageSourceMock;
+import org.mockbukkit.mockbukkit.entity.ArrowMock;
 import org.mockbukkit.mockbukkit.entity.CowMock;
 import org.mockbukkit.mockbukkit.entity.PhantomMock;
+import org.mockbukkit.mockbukkit.entity.SpectralArrowMock;
+import org.mockbukkit.mockbukkit.entity.TridentMock;
 import org.mockbukkit.mockbukkit.entity.ZombieMock;
 
 import java.util.ArrayList;
 import java.util.UUID;
 
+import static dev.aurelium.auraskills.api.ability.Abilities.ARCHER;
 import static dev.aurelium.auraskills.api.ability.Abilities.FIGHTER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -47,6 +52,7 @@ class FightingAbilitiesTest {
         player = server.addPlayer();
         server.getScheduler().performOneTick();
         player.addAttachment(plugin, "auraskills.skill.fighting", true);
+        player.addAttachment(plugin, "auraskills.skill.archery", true);
         user = plugin.getUser(player);
         zombie = new ZombieMock(server, UUID.randomUUID());
         zombie.setLocation(player.getLocation().add(12, 0, 0));
@@ -84,6 +90,62 @@ class FightingAbilitiesTest {
     }
 
     @Test
+    void archerScalesWithLevelWithoutFighter() {
+        zombie.setKiller(player);
+        var arrow = new ArrowMock(server, UUID.randomUUID());
+        user.setSkillLevel(ARCHER.getSkill(), ARCHER.getUnlock());
+        fireProjectileDeath(arrow, player, false);
+        assertEquals(0, player.getWorld().getEntitiesByClass(ExperienceOrb.class).size());
+
+        user.setSkillLevel(ARCHER.getSkill(), ARCHER.getUnlock() + 9 * ARCHER.getLevelUp());
+        fireProjectileDeath(arrow, player, false);
+        assertEquals(1, player.getWorld().getEntitiesByClass(ExperienceOrb.class).size());
+    }
+
+    @Test
+    void spectralArrowUsesHighestChanceOnce() {
+        zombie.setKiller(player);
+        var arrow = new SpectralArrowMock(server, UUID.randomUUID());
+        // The 10.19% roll beats 5% and 6% separately, but not their sum.
+        user.setSkillLevel(FIGHTER.getSkill(), FIGHTER.getUnlock());
+        user.setSkillLevel(ARCHER.getSkill(), ARCHER.getUnlock() + ARCHER.getLevelUp());
+        fireProjectileDeath(arrow, player, false);
+        assertEquals(0, player.getWorld().getEntitiesByClass(ExperienceOrb.class).size());
+
+        user.setSkillLevel(ARCHER.getSkill(), ARCHER.getUnlock() + 12 * ARCHER.getLevelUp());
+        fireProjectileDeath(arrow, player, false);
+        assertEquals(1, player.getWorld().getEntitiesByClass(ExperienceOrb.class).size());
+        user.setSkillLevel(FIGHTER.getSkill(), FIGHTER.getUnlock() + 12 * FIGHTER.getLevelUp());
+        fireProjectileDeath(arrow, player, false);
+        assertEquals(2, player.getWorld().getEntitiesByClass(ExperienceOrb.class).size());
+        user.setSkillLevel(ARCHER.getSkill(), ARCHER.getUnlock());
+        fireProjectileDeath(arrow, player, false);
+        assertEquals(3, player.getWorld().getEntitiesByClass(ExperienceOrb.class).size());
+    }
+
+    @Test
+    void archerRequiresTheKillersOwnArrow() {
+        zombie.setKiller(player);
+        user.setSkillLevel(ARCHER.getSkill(), ARCHER.getUnlock() + 9 * ARCHER.getLevelUp());
+        fireDeath(zombie, false);
+        fireProjectileDeath(new TridentMock(server, UUID.randomUUID()), player, false);
+        var arrow = new ArrowMock(server, UUID.randomUUID());
+        fireProjectileDeath(arrow, server.addPlayer(), false);
+        fireProjectileDeath(arrow, player, true);
+        zombie.getPersistentDataContainer().set(new NamespacedKey(plugin, FightingAbilities.BLEED_DAMAGER_KEY),
+                PersistentDataType.STRING, player.getUniqueId().toString());
+        fireProjectileDeath(arrow, player, false);
+        assertEquals(0, player.getWorld().getEntitiesByClass(ExperienceOrb.class).size());
+    }
+
+    private void fireProjectileDeath(AbstractArrow projectile, Player shooter, boolean cancelled) {
+        projectile.setShooter(shooter);
+        var type = projectile instanceof TridentMock ? DamageType.TRIDENT : DamageType.ARROW;
+        var source = new DamageSourceMock(type, shooter, projectile, zombie.getLocation());
+        fireDeath(zombie, cancelled, source);
+    }
+
+    @Test
     void ignoresLockedCancelledAndNonMonsterKills() {
         zombie.setKiller(player);
         fireDeath(zombie, false);
@@ -112,7 +174,10 @@ class FightingAbilitiesTest {
     }
 
     private void fireDeath(LivingEntity entity, boolean cancelled) {
-        var source = new DamageSourceMock(DamageType.GENERIC, null, null, entity.getLocation());
+        fireDeath(entity, cancelled, new DamageSourceMock(DamageType.GENERIC, null, null, entity.getLocation()));
+    }
+
+    private void fireDeath(LivingEntity entity, boolean cancelled, DamageSourceMock source) {
         var event = new EntityDeathEvent(entity, source, new ArrayList<>(), 5);
         event.setCancelled(cancelled);
         listener.seedRolls();

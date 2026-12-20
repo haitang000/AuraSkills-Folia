@@ -109,8 +109,8 @@ abilities:
     info: "{value} Distance"
   archer:
     name: Archer
-    desc: "Earn {value}% more Archery XP."
-    info: "+{value}% XP"
+    desc: "Earn {value}% more Archery XP. Killing a monster with an arrow has a {value_2}% chance to drop an extra 1 XP orb. Archer and Fighter roll once using the higher chance."
+    info: "+{value}% XP, {value_2}% extra orb chance"
   bow_master:
     name: Bow Master
     desc: "Deal {value}% more damage with bows."
@@ -150,7 +150,7 @@ abilities:
     parried: "<red>Attack parried"
   fighter:
     name: Fighter
-    desc: "Earn {value}% more Fighting XP. Each monster you kill has a {value_2}% chance to drop an extra 1 XP orb."
+    desc: "Earn {value}% more Fighting XP. Each monster you kill has a {value_2}% chance to drop an extra 1 XP orb. On arrow kills, Archer and Fighter roll once using the higher chance."
     info: "+{value}% XP, {value_2}% extra orb chance"
   sword_master:
     name: Sword Master

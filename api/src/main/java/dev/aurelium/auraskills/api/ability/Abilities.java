@@ -36,7 +36,7 @@ public enum Abilities implements Ability {
     BIGGER_SCOOP("excavation"),
     LUCKY_SPADES("excavation"),
     RETRIEVAL("archery"),
-    ARCHER("archery"),
+    ARCHER("archery", true),
     BOW_MASTER("archery"),
     PIERCING("archery"),
     STUN("archery"),

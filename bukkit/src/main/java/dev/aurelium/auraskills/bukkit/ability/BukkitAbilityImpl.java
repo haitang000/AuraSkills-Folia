@@ -26,4 +26,9 @@ public class BukkitAbilityImpl extends AbilityImpl implements Listener {
         return abilityContext.failsChecks(player, ability);
     }
 
+    protected double orbChance(Player player, Ability ability) {
+        if (isDisabled(ability) || failsChecks(player, ability)) return 0;
+        return getSecondaryValue(ability, plugin.getUser(player));
+    }
+
 }

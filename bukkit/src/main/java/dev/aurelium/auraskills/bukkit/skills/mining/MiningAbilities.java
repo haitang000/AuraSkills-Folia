@@ -56,11 +56,6 @@ public class MiningAbilities extends BukkitAbilityImpl {
         dropBonusExperience(event.getPlayer(), event.getHarvestedBlock(), BlockTriggers.INTERACT, 0);
     }
 
-    private double orbChance(Player player, Ability ability) {
-        if (isDisabled(ability) || failsChecks(player, ability)) return 0;
-        return getSecondaryValue(ability, plugin.getUser(player));
-    }
-
     private void dropBonusExperience(Player player, Block block, BlockTriggers trigger, double chance) {
         double farmerChance = orbChance(player, Abilities.FARMER);
         if (farmerChance > chance) {
