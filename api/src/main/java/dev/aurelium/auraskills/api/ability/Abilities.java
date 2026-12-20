@@ -41,7 +41,7 @@ public enum Abilities implements Ability {
     PIERCING("archery"),
     STUN("archery"),
     SHIELDING("defense"),
-    DEFENDER("defense"),
+    DEFENDER("defense", true),
     MOB_MASTER("defense"),
     IMMUNITY("defense"),
     NO_DEBUFF("defense"),

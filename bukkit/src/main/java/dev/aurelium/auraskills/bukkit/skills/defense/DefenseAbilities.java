@@ -10,10 +10,15 @@ import dev.aurelium.auraskills.bukkit.util.CompatUtil;
 import dev.aurelium.auraskills.bukkit.util.VersionUtils;
 import dev.aurelium.auraskills.common.user.User;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Enemy;
+import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -27,6 +32,24 @@ public class DefenseAbilities extends BukkitAbilityImpl {
 
     public DefenseAbilities(AuraSkills plugin) {
         super(plugin, Abilities.SHIELDING, Abilities.DEFENDER, Abilities.MOB_MASTER, Abilities.IMMUNITY, Abilities.NO_DEBUFF);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void defender(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player player) || player.hasMetadata("NPC")) return;
+        if (event.getFinalDamage() <= 0 || event.getCause() == DamageCause.THORNS) return;
+        if (!isMonsterAttack(event)) return;
+
+        double chance = orbChance(player, Abilities.DEFENDER);
+        if (chance > 0 && rand.nextDouble() < chance / 100) {
+            player.getWorld().spawn(player.getLocation().add(0, 0.5, 0), ExperienceOrb.class).setExperience(1);
+        }
+    }
+
+    private boolean isMonsterAttack(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Enemy) return true;
+        if (event.getDamager() instanceof Projectile projectile) return projectile.getShooter() instanceof Enemy;
+        return VersionUtils.isAtLeastVersion(20, 5) && event.getDamageSource().getCausingEntity() instanceof Enemy;
     }
 
     public DamageModifier shielding(User user, Player player) {
@@ -127,7 +150,7 @@ public class DefenseAbilities extends BukkitAbilityImpl {
         if (entity.getEquipment() == null) return;
 
         ItemStack item = entity.getEquipment().getItemInMainHand();
-        if (item.getEnchantmentLevel(Enchantment.FIRE_ASPECT) > 0) {
+        if (!item.getType().isAir() && item.getEnchantmentLevel(Enchantment.FIRE_ASPECT) > 0) {
             double chance = getValue(ability, user) / 100;
             if (rand.nextDouble() < chance) {
                 plugin.getScheduler().scheduleAtEntity(player, () -> player.setFireTicks(0), 50, TimeUnit.MILLISECONDS);

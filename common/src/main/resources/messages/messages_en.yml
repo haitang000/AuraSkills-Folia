@@ -129,8 +129,8 @@ abilities:
     info: "-{value}% Incoming Dmg Sneaking"
   defender:
     name: Defender
-    desc: "Earn {value}% more Defense XP."
-    info: "+{value}% XP"
+    desc: "Earn {value}% more Defense XP. When a monster damages you, there is a {value_2}% chance to drop an extra 1 XP orb."
+    info: "+{value}% XP, {value_2}% extra orb chance"
   mob_master:
     name: Mob Master
     desc: "Reduce incoming damage from mobs by {value}%"

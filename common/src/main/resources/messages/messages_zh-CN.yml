@@ -129,8 +129,8 @@ abilities:
     info: "-{value}% 蹲下时受到的伤害"
   defender:
     name: 防御专精
-    desc: "获得额外的 {value}% 防御熟练度"
-    info: "+{value}% 熟练度"
+    desc: "额外获得 {value}% 防御熟练度。受到怪物攻击并受伤时，有 {value_2}% 的概率额外掉落经验球（1 点经验）。"
+    info: "+{value}% 熟练度，{value_2}% 额外经验球概率"
   mob_master:
     name: 知己知彼
     desc: "减少 {value}% 来自于任意生物的伤害"
