@@ -46,7 +46,7 @@ public enum Abilities implements Ability {
     IMMUNITY("defense"),
     NO_DEBUFF("defense"),
     PARRY("fighting"),
-    FIGHTER("fighting"),
+    FIGHTER("fighting", true),
     SWORD_MASTER("fighting"),
     FIRST_STRIKE("fighting"),
     BLEED("fighting", true),

@@ -150,8 +150,8 @@ abilities:
     parried: "<red>闪避本次攻击"
   fighter:
     name: 战斗专精
-    desc: "获得额外的 {value}% 战斗熟练度"
-    info: "+{value}% 熟练度"
+    desc: "额外获得 {value}% 战斗熟练度。击杀怪物时有 {value_2}% 的概率额外掉落经验球（1 点经验）。"
+    info: "+{value}% 熟练度，{value_2}% 额外经验球概率"
   sword_master:
     name: 剑之大师
     desc: "提升 {value}% 的剑伤害"

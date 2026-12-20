@@ -300,7 +300,7 @@ public class EntityLeveler extends SourceLeveler {
     }
 
     @Nullable
-    private Player getBleedDamager(Entity entity) {
+    public Player getBleedDamager(Entity entity) {
         PersistentDataContainer container = entity.getPersistentDataContainer();
         NamespacedKey key = new NamespacedKey(plugin, FightingAbilities.BLEED_DAMAGER_KEY);
         if (container.has(key, PersistentDataType.STRING)) { // Handle damager from Bleed

@@ -8,6 +8,7 @@ import dev.aurelium.auraskills.api.event.damage.DamageEvent;
 import dev.aurelium.auraskills.api.util.NumberUtil;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.ability.BukkitAbilityImpl;
+import dev.aurelium.auraskills.bukkit.source.EntityLeveler;
 import dev.aurelium.auraskills.bukkit.util.CompatUtil;
 import dev.aurelium.auraskills.common.ability.AbilityData;
 import dev.aurelium.auraskills.common.message.type.AbilityMessage;
@@ -16,7 +17,9 @@ import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
 import org.bukkit.*;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,6 +27,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -43,6 +47,37 @@ public class FightingAbilities extends BukkitAbilityImpl {
 
     public FightingAbilities(AuraSkills plugin) {
         super(plugin, Abilities.PARRY, Abilities.FIGHTER, Abilities.SWORD_MASTER, Abilities.FIRST_STRIKE, Abilities.BLEED);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void fighter(EntityDeathEvent event) {
+        if (!(event.getEntity() instanceof Enemy monster) || isDisabled(Abilities.FIGHTER)) return;
+
+        Player bleedDamager = plugin.getLevelManager().getLeveler(EntityLeveler.class).getBleedDamager(monster);
+        Player killer = bleedDamager != null ? bleedDamager : monster.getKiller();
+        if (killer == null) return;
+
+        Location location = monster.getLocation();
+        var scheduler = plugin.getScheduler();
+        if (scheduler.isFolia()) {
+            // A ranged kill can put the killer and the drop in different regions.
+            scheduler.executeAtEntity(killer, () -> {
+                if (rollFighterOrb(killer)) {
+                    scheduler.executeAtLocation(location, task -> dropFighterOrb(location));
+                }
+            });
+        } else if (rollFighterOrb(killer)) {
+            dropFighterOrb(location);
+        }
+    }
+
+    private boolean rollFighterOrb(Player killer) {
+        if (killer.hasMetadata("NPC") || failsChecks(killer, Abilities.FIGHTER)) return false;
+        return rand.nextDouble() < getSecondaryValue(Abilities.FIGHTER, plugin.getUser(killer)) / 100;
+    }
+
+    private void dropFighterOrb(Location location) {
+        location.getWorld().spawn(location, ExperienceOrb.class).setExperience(1);
     }
 
     @Override

@@ -150,8 +150,8 @@ abilities:
     parried: "<red>Attack parried"
   fighter:
     name: Fighter
-    desc: "Earn {value}% more Fighting XP."
-    info: "+{value}% XP"
+    desc: "Earn {value}% more Fighting XP. Each monster you kill has a {value_2}% chance to drop an extra 1 XP orb."
+    info: "+{value}% XP, {value_2}% extra orb chance"
   sword_master:
     name: Sword Master
     desc: "Deal {value}% more damage with swords."
