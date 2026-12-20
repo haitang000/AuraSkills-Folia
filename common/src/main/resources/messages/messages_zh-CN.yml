@@ -9,8 +9,8 @@ abilities:
     info: "+{value} 耕作幸运"
   farmer:
     name: 耕作专精
-    desc: "获得额外的 {value}% 耕作熟练度."
-    info: "+{value}% 熟练度"
+    desc: "额外获得 {value}% 耕作熟练度。收获农作物时有 {value_2}% 的概率额外掉落经验球（1 点经验）。多项专精生效时只按最高概率判定一次。"
+    info: "+{value}% 熟练度，{value_2}% 额外经验球概率"
   scythe_master:
     name: 镰刀专精
     desc: "提升 {value}% 的锄头伤害"

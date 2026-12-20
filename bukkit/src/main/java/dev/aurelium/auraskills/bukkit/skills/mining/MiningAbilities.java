@@ -9,11 +9,14 @@ import dev.aurelium.auraskills.api.event.item.ItemDisableEvent;
 import dev.aurelium.auraskills.api.event.item.ItemEnableEvent;
 import dev.aurelium.auraskills.api.event.item.ItemToggleEvent;
 import dev.aurelium.auraskills.api.item.ModifierType;
+import dev.aurelium.auraskills.api.skill.Skills;
+import dev.aurelium.auraskills.api.source.type.BlockXpSource.BlockTriggers;
 import dev.aurelium.auraskills.api.stat.StatModifier;
 import dev.aurelium.auraskills.api.stat.Stats;
 import dev.aurelium.auraskills.api.util.AuraSkillsModifier.Operation;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.ability.BukkitAbilityImpl;
+import dev.aurelium.auraskills.bukkit.source.BlockLeveler;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
 import dev.aurelium.auraskills.bukkit.util.ItemUtils;
 import dev.aurelium.auraskills.bukkit.util.VersionUtils;
@@ -26,11 +29,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.PlayerHarvestBlockEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 
 public class MiningAbilities extends BukkitAbilityImpl {
 
-    private static final Ability[] ORB_ABILITIES = {Abilities.MINER, Abilities.EXCAVATOR, Abilities.FORAGER};
+    private static final Ability[] BLOCK_BREAK_ABILITIES = {Abilities.MINER, Abilities.EXCAVATOR, Abilities.FORAGER};
 
     public MiningAbilities(AuraSkills plugin) {
         super(plugin, Abilities.LUCKY_MINER, Abilities.MINER, Abilities.PICK_MASTER, Abilities.HARDENED_ARMOR, Abilities.STAMINA);
@@ -39,15 +43,32 @@ public class MiningAbilities extends BukkitAbilityImpl {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void bonusExperience(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        User user = plugin.getUser(player);
         double chance = 0;
-        for (Ability ability : ORB_ABILITIES) {
-            if (isDisabled(ability) || failsChecks(player, ability)) continue;
-            chance = Math.max(chance, getSecondaryValue(ability, user));
+        for (Ability ability : BLOCK_BREAK_ABILITIES) {
+            chance = Math.max(chance, orbChance(player, ability));
+        }
+        dropBonusExperience(player, event.getBlock(), BlockTriggers.BREAK, chance);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void harvestExperience(PlayerHarvestBlockEvent event) {
+        if (event.getItemsHarvested().isEmpty()) return;
+        dropBonusExperience(event.getPlayer(), event.getHarvestedBlock(), BlockTriggers.INTERACT, 0);
+    }
+
+    private double orbChance(Player player, Ability ability) {
+        if (isDisabled(ability) || failsChecks(player, ability)) return 0;
+        return getSecondaryValue(ability, plugin.getUser(player));
+    }
+
+    private void dropBonusExperience(Player player, Block block, BlockTriggers trigger, double chance) {
+        double farmerChance = orbChance(player, Abilities.FARMER);
+        if (farmerChance > chance) {
+            // Use the configured crop states, including harvestable berries and crops without an age.
+            var source = plugin.getLevelManager().getLeveler(BlockLeveler.class).getSource(block, trigger);
+            if (source != null && source.skill() == Skills.FARMING) chance = farmerChance;
         }
         if (chance <= 0 || rand.nextDouble() >= chance / 100) return;
-
-        Block block = event.getBlock();
         if (plugin.configBoolean(Option.CHECK_BLOCK_REPLACE_ENABLED) && plugin.getRegionManager().isPlacedBlock(block)) return;
 
         block.getWorld().spawn(block.getLocation().add(0.5, 0.5, 0.5), ExperienceOrb.class).setExperience(1);

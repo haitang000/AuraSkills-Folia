@@ -9,8 +9,8 @@ abilities:
     info: "+{value} Farming Luck"
   farmer:
     name: Farmer
-    desc: "Earn {value}% more Farming XP."
-    info: "+{value}% XP"
+    desc: "Earn {value}% more Farming XP. Harvesting crops has a {value_2}% chance to drop an extra 1 XP orb. If multiple abilities apply, only the highest chance is rolled once."
+    info: "+{value}% XP, {value_2}% extra orb chance"
   scythe_master:
     name: Scythe Master
     desc: "Increases damage from hoes by {value}%."

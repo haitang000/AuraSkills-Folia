@@ -11,7 +11,7 @@ import java.util.Map;
 public enum Abilities implements Ability {
 
     BOUNTIFUL_HARVEST("farming"),
-    FARMER("farming"),
+    FARMER("farming", true),
     SCYTHE_MASTER("farming"),
     GENETICIST("farming"),
     GROWTH_AURA("farming"),
