@@ -1,6 +1,7 @@
 package dev.aurelium.auraskills.bukkit.skills.mining;
 
 import dev.aurelium.auraskills.api.ability.Abilities;
+import dev.aurelium.auraskills.api.ability.Ability;
 import dev.aurelium.auraskills.api.damage.DamageModifier;
 import dev.aurelium.auraskills.api.damage.DamageType;
 import dev.aurelium.auraskills.api.event.damage.DamageEvent;
@@ -16,18 +17,40 @@ import dev.aurelium.auraskills.bukkit.ability.BukkitAbilityImpl;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
 import dev.aurelium.auraskills.bukkit.util.ItemUtils;
 import dev.aurelium.auraskills.bukkit.util.VersionUtils;
+import dev.aurelium.auraskills.common.config.Option;
 import dev.aurelium.auraskills.common.user.User;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 
 public class MiningAbilities extends BukkitAbilityImpl {
 
+    private static final Ability[] ORB_ABILITIES = {Abilities.MINER, Abilities.EXCAVATOR, Abilities.FORAGER};
+
     public MiningAbilities(AuraSkills plugin) {
         super(plugin, Abilities.LUCKY_MINER, Abilities.MINER, Abilities.PICK_MASTER, Abilities.HARDENED_ARMOR, Abilities.STAMINA);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void bonusExperience(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        User user = plugin.getUser(player);
+        double chance = 0;
+        for (Ability ability : ORB_ABILITIES) {
+            if (isDisabled(ability) || failsChecks(player, ability)) continue;
+            chance = Math.max(chance, getSecondaryValue(ability, user));
+        }
+        if (chance <= 0 || rand.nextDouble() >= chance / 100) return;
+
+        Block block = event.getBlock();
+        if (plugin.configBoolean(Option.CHECK_BLOCK_REPLACE_ENABLED) && plugin.getRegionManager().isPlacedBlock(block)) return;
+
+        block.getWorld().spawn(block.getLocation().add(0.5, 0.5, 0.5), ExperienceOrb.class).setExperience(1);
     }
 
     public boolean dropsMineralDirectly(Block block) {

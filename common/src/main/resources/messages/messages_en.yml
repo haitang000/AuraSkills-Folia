@@ -29,8 +29,8 @@ abilities:
     info: "+{value} Foraging Luck"
   forager:
     name: Forager
-    desc: "Earn {value}% more Foraging XP."
-    info: "+{value}% XP"
+    desc: "Earn {value}% more Foraging XP. Breaking any block has a {value_2}% chance to drop an extra 1 XP orb. Forager, Miner and Excavator roll once per block using the highest chance."
+    info: "+{value}% XP, {value_2}% extra orb chance"
   axe_master:
     name: Axe Master
     desc: "Increases damage from axes by {value}%"
@@ -49,8 +49,8 @@ abilities:
     info: "+{value} Mining Luck"
   miner:
     name: Miner
-    desc: "Earn {value}% more Mining XP."
-    info: "+{value}% XP"
+    desc: "Earn {value}% more Mining XP. Breaking any block has a {value_2}% chance to drop an extra 1 XP orb. Forager, Miner and Excavator roll once per block using the highest chance."
+    info: "+{value}% XP, {value_2}% extra orb chance"
   pick_master:
     name: Pick Master
     desc: "Deal {value}% more damage with pickaxes."
@@ -89,8 +89,8 @@ abilities:
     info: "+{value}% Rare Loot"
   excavator:
     name: Excavator
-    desc: "Earn {value}% more Excavation XP."
-    info: "+{value}% XP"
+    desc: "Earn {value}% more Excavation XP. Breaking any block has a {value_2}% chance to drop an extra 1 XP orb. Forager, Miner and Excavator roll once per block using the highest chance."
+    info: "+{value}% XP, {value_2}% extra orb chance"
   spade_master:
     name: Spade Master
     desc: "Deal {value}% more damage with shovels."

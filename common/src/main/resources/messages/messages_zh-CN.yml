@@ -29,8 +29,8 @@ abilities:
     info: "+{value} 伐木幸运"
   forager:
     name: 伐木专精
-    desc: "获得额外的 {value}% 伐木熟练度"
-    info: "+{value}% 熟练度"
+    desc: "额外获得 {value}% 伐木熟练度。挖掘任意方块时有 {value_2}% 的概率额外掉落经验球（1 点经验）。伐木、矿工和掘土专精每个方块只按最高概率判定一次。"
+    info: "+{value}% 熟练度，{value_2}% 额外经验球概率"
   axe_master:
     name: 弄斧大师
     desc: "提升 {value}% 的斧子伤害"
@@ -49,8 +49,8 @@ abilities:
     info: "+{value} 挖矿幸运"
   miner:
     name: 矿工专精
-    desc: "获得额外的 {value}% 挖矿熟练度"
-    info: "+{value}% 熟练度"
+    desc: "额外获得 {value}% 挖矿熟练度。挖掘任意方块时有 {value_2}% 的概率额外掉落经验球（1 点经验）。伐木、矿工和掘土专精每个方块只按最高概率判定一次。"
+    info: "+{value}% 熟练度，{value_2}% 额外经验球概率"
   pick_master:
     name: 镐击大师
     desc: "提升 {value}% 的镐子伤害"
@@ -89,8 +89,8 @@ abilities:
     info: "+{value}% 稀有 掉落物获得率"
   excavator:
     name: 掘土专精
-    desc: "获得额外的 {value}% 挖掘熟练度"
-    info: "+{value}% 熟练度"
+    desc: "额外获得 {value}% 挖掘熟练度。挖掘任意方块时有 {value_2}% 的概率额外掉落经验球（1 点经验）。伐木、矿工和掘土专精每个方块只按最高概率判定一次。"
+    info: "+{value}% 熟练度，{value_2}% 额外经验球概率"
   spade_master:
     name: 舞铲阶级
     desc: "提升 {value}% 的铲子伤害"
