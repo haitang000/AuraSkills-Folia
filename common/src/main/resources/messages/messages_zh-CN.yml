@@ -69,8 +69,8 @@ abilities:
     info: "+{value} 渔技幸运"
   fisher:
     name: 捕鱼专精
-    desc: "获得额外的 {value}% 的钓鱼熟练度"
-    info: "+{value}% 熟练度"
+    desc: "额外获得 {value}% 钓鱼熟练度。钓鱼成功时有 {value_2}% 的概率额外掉落经验球（1 点经验）。"
+    info: "+{value}% 熟练度，{value_2}% 额外经验球概率"
   treasure_hunter:
     name: 宝藏猎人
     desc: "{value}% 的几率钓上稀有掉落物"

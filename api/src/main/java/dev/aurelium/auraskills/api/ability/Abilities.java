@@ -26,7 +26,7 @@ public enum Abilities implements Ability {
     STAMINA("mining"),
     HARDENED_ARMOR("mining"),
     LUCKY_CATCH("fishing"),
-    FISHER("fishing"),
+    FISHER("fishing", true),
     TREASURE_HUNTER("fishing"),
     GRAPPLER("fishing"),
     EPIC_CATCH("fishing"),

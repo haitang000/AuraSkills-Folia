@@ -69,8 +69,8 @@ abilities:
     info: "+{value} Fishing Luck"
   fisher:
     name: Fisher
-    desc: "Earn {value}% more Fishing XP."
-    info: "+{value}% XP"
+    desc: "Earn {value}% more Fishing XP. Each successful catch has a {value_2}% chance to drop an extra 1 XP orb."
+    info: "+{value}% XP, {value_2}% extra orb chance"
   treasure_hunter:
     name: Treasure Hunter
     desc: "{value}% higher chance to get rare loot from fishing."

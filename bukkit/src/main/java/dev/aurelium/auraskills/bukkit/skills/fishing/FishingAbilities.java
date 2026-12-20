@@ -9,6 +9,7 @@ import dev.aurelium.auraskills.bukkit.ability.BukkitAbilityImpl;
 import dev.aurelium.auraskills.bukkit.trait.GatheringLuckTraits;
 import dev.aurelium.auraskills.common.user.User;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -21,6 +22,20 @@ public class FishingAbilities extends BukkitAbilityImpl {
 
     public FishingAbilities(AuraSkills plugin) {
         super(plugin, Abilities.LUCKY_CATCH, Abilities.FISHER, Abilities.TREASURE_HUNTER, Abilities.GRAPPLER, Abilities.EPIC_CATCH);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void fisher(PlayerFishEvent event) {
+        if (event.getState() != PlayerFishEvent.State.CAUGHT_FISH || !(event.getCaught() instanceof Item)) return;
+
+        var ability = Abilities.FISHER;
+        Player player = event.getPlayer();
+        if (isDisabled(ability) || failsChecks(player, ability)) return;
+
+        double chance = getSecondaryValue(ability, plugin.getUser(player));
+        if (rand.nextDouble() < chance / 100) {
+            player.getWorld().spawn(player.getLocation().add(0, 0.5, 0), ExperienceOrb.class).setExperience(1);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
